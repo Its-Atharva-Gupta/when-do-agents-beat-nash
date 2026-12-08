@@ -1,0 +1,107 @@
+\begin{thebibliography}{17}
+\providecommand{\natexlab}[1]{#1}
+\providecommand{\url}[1]{\texttt{#1}}
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi: #1}\else
+  \providecommand{\doi}{doi: \begingroup \urlstyle{rm}\Url}\fi
+
+\bibitem[Axelrod and Hamilton(1981)]{axelrod1981}
+Robert Axelrod and William~D. Hamilton.
+\newblock The evolution of cooperation.
+\newblock \emph{Science}, 211\penalty0 (4489):\penalty0 1390--1396, 1981.
+
+\bibitem[Calvano et~al.(2020)Calvano, Calzolari, Denicol{\`o}, and
+  Pastorello]{calvano2020}
+Emilio Calvano, Giacomo Calzolari, Vincenzo Denicol{\`o}, and Sergio
+  Pastorello.
+\newblock Artificial intelligence, algorithmic pricing, and collusion.
+\newblock \emph{American Economic Review}, 110\penalty0 (10):\penalty0
+  3267--3297, 2020.
+
+\bibitem[Clark and Evans(1954)]{clarkevans1954}
+Philip~J. Clark and Francis~C. Evans.
+\newblock Distance to nearest neighbor as a measure of spatial relationships in
+  populations.
+\newblock \emph{Ecology}, 35\penalty0 (4):\penalty0 445--453, 1954.
+
+\bibitem[Hamilton(1964)]{hamilton1964}
+William~D. Hamilton.
+\newblock The genetical evolution of social behaviour. {I}.
+\newblock \emph{Journal of Theoretical Biology}, 7\penalty0 (1):\penalty0
+  1--16, 1964.
+
+\bibitem[Hauert and Doebeli(2004)]{hauert2004}
+Christoph Hauert and Michael Doebeli.
+\newblock Spatial structure often inhibits the evolution of cooperation in the
+  snowdrift game.
+\newblock \emph{Nature}, 428:\penalty0 643--646, 2004.
+
+\bibitem[Hinton and Nowlan(1987)]{hinton1987}
+Geoffrey~E. Hinton and Steven~J. Nowlan.
+\newblock How learning can guide evolution.
+\newblock \emph{Complex Systems}, 1:\penalty0 495--502, 1987.
+
+\bibitem[Leibo et~al.(2017)Leibo, Zambaldi, Lanctot, Marecki, and
+  Graepel]{leibo2017}
+Joel~Z. Leibo, Vinicius Zambaldi, Marc Lanctot, Janusz Marecki, and Thore
+  Graepel.
+\newblock Multi-agent reinforcement learning in sequential social dilemmas.
+\newblock In \emph{Proceedings of the 16th Conference on Autonomous Agents and
+  MultiAgent Systems (AAMAS)}, pages 464--473, 2017.
+
+\bibitem[Maynard~Smith(1982)]{maynardsmith1982}
+John Maynard~Smith.
+\newblock \emph{Evolution and the Theory of Games}.
+\newblock Cambridge University Press, 1982.
+
+\bibitem[Maynard~Smith and Price(1973)]{maynardsmith1973}
+John Maynard~Smith and George~R. Price.
+\newblock The logic of animal conflict.
+\newblock \emph{Nature}, 246:\penalty0 15--18, 1973.
+
+\bibitem[Moran(1958)]{moran1958}
+Patrick A.~P. Moran.
+\newblock Random processes in genetics.
+\newblock \emph{Mathematical Proceedings of the Cambridge Philosophical
+  Society}, 54\penalty0 (1):\penalty0 60--71, 1958.
+
+\bibitem[Nash(1950)]{nash1950}
+John~F. Nash.
+\newblock Equilibrium points in n-person games.
+\newblock \emph{Proceedings of the National Academy of Sciences}, 36\penalty0
+  (1):\penalty0 48--49, 1950.
+
+\bibitem[Nowak(2006)]{nowak2006}
+Martin~A. Nowak.
+\newblock Five rules for the evolution of cooperation.
+\newblock \emph{Science}, 314\penalty0 (5805):\penalty0 1560--1563, 2006.
+
+\bibitem[Nowak and May(1992)]{nowak1992}
+Martin~A. Nowak and Robert~M. May.
+\newblock Evolutionary games and spatial chaos.
+\newblock \emph{Nature}, 359:\penalty0 826--829, 1992.
+
+\bibitem[Ohtsuki et~al.(2006)Ohtsuki, Hauert, Lieberman, and
+  Nowak]{ohtsuki2006}
+Hisashi Ohtsuki, Christoph Hauert, Erez Lieberman, and Martin~A. Nowak.
+\newblock A simple rule for the evolution of cooperation on graphs and social
+  networks.
+\newblock \emph{Nature}, 441:\penalty0 502--505, 2006.
+
+\bibitem[Szab{\'o} and F{\'a}th(2007)]{szabo2007}
+Gy{\"o}rgy Szab{\'o} and G{\'a}bor F{\'a}th.
+\newblock Evolutionary games on graphs.
+\newblock \emph{Physics Reports}, 446\penalty0 (4--6):\penalty0 97--216, 2007.
+
+\bibitem[Taylor(1992)]{taylor1992}
+Peter~D. Taylor.
+\newblock Altruism in viscous populations---an inclusive fitness model.
+\newblock \emph{Evolutionary Ecology}, 6:\penalty0 352--356, 1992.
+
+\bibitem[Williams(1992)]{williams1992}
+Ronald~J. Williams.
+\newblock Simple statistical gradient-following algorithms for connectionist
+  reinforcement learning.
+\newblock \emph{Machine Learning}, 8:\penalty0 229--256, 1992.
+
+\end{thebibliography}

@@ -1,0 +1,2 @@
+V3 zero-sum, opponent = Nash (uniform): learner payoff +0.0024 ± 0.0033 (95% CI, 30 seeds); Nash-strategy payoff +0.0000; best-response payoff +0.0000; mean learned policy [0.353 0.354 0.293]
+V1 exploit, opponent = 50% Rock: learner payoff +0.2478 ± 0.0046 (95% CI, 30 seeds); Nash-strategy payoff +0.0000; best-response payoff +0.2500; mean learned policy [0.001 0.998 0.001]

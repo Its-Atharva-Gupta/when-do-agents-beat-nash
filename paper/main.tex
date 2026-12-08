@@ -1,0 +1,319 @@
+\documentclass[10pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xcolor}
+
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+
+\title{When Do Evolving Neural Agents Beat Nash?\\Spatial Assortment in a Foraging--Predation Ecology}
+\author{Atharva\\Independent Researcher\\\texttt{atharva.research.ecologies@gmail.com}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Claims that learning agents ``beat'' or ``escape'' Nash equilibrium are common, but the phrase has
+several meanings and only some of them are possible. We separate three: exploiting a non-equilibrium
+opponent, reaching outcomes better for everyone than a bad equilibrium, and out-scoring an equilibrium
+player in a zero-sum game. We confirm the first, rule out the third as a sanity check, and study the
+second in a spatial foraging--predation ecology whose per-step payoffs we derive exactly. A single
+parameter, the energy $f$ gained from foraging, moves the stage game from attack-dominant, through a
+Prisoner's-Dilemma region, to forage-dominant. Across 845 simulations of evolving neural-network agents
+we find that (i) evolution reproduces the well-mixed Nash prediction closely: populations switch from
+attacking to foraging at the predicted threshold, $f^\ast = 18q - 0.3$, where $q$ is the measured
+encounter rate; (ii) inside the dilemma region, spatially structured populations frequently settle in
+peaceful states that earn up to $5.9\times$ the Nash welfare, while well-mixed populations almost never do:
+at matched distances below each condition's threshold, 80\% versus 3\% and 93\% versus 10\% of seeds end
+peaceful; (iii) the effect comes with positive assortment of foraging strategies, depends strongly on
+selection strength (100\%, 43\% and 10\% of seeds peaceful at $\beta = 0.5, 1, 2$), and is partly offset
+because spatial clumping raises the encounter rate and so widens the dilemma; (iv) within-lifetime
+policy-gradient learning has no detectable effect. Agents beat the \emph{well-mixed} Nash prediction exactly
+where spatial evolutionary game theory says they can, not through any learned sophistication. We also
+document three measurement traps that make random agents look strategic.
+\end{abstract}
+
+\section{Introduction}
+
+Nash equilibrium~\citep{nash1950} and its evolutionary counterpart, the evolutionarily stable
+strategy~\citep{maynardsmith1973,maynardsmith1982}, are the standard predictions for what self-interested
+learners converge to. A recurring claim in multi-agent learning is that agents with spatial or temporal
+degrees of freedom ``beat'' these predictions~\citep{leibo2017,calvano2020}. By definition, though, no
+player can gain by unilaterally deviating from an equilibrium, so a claim of beating Nash must say which
+of three things it means:
+\begin{enumerate}
+  \item \textbf{Exploitation.} Against an opponent who is \emph{not} playing the equilibrium, a learner can
+  score more than the Nash strategy would. This is expected and easy to show.
+  \item \textbf{Escaping a bad equilibrium.} In social dilemmas such as the Prisoner's Dilemma the Nash
+  outcome is worse for everyone than mutual cooperation. Structured or repeated interaction can let
+  populations reach the better outcome~\citep{axelrod1981,nowak1992,nowak2006}, and learning pricing
+  algorithms have been observed to sustain collusive prices~\citep{calvano2020}.
+  \item \textbf{Out-scoring an equilibrium player in a zero-sum game.} The minimax theorem rules this out on
+  average, so an apparent success indicates a bug or a measurement error.
+\end{enumerate}
+
+We test all three, with the second as the main question. We use an ecology in which agents move on a
+torus, forage, and attack neighbours to steal energy. Our contributions are:
+\begin{itemize}
+  \item An exact per-step stage game for the ecology, with a single parameter $f$ that sweeps it through
+  attack-dominant, Prisoner's-Dilemma and forage-dominant regimes (Section~\ref{sec:game}).
+  \item Sanity checks for meanings 1 and 3 (Section~\ref{sec:sanity}).
+  \item An 845-run study showing when evolving neural agents reach outcomes better than the Nash outcome,
+  with a well-mixed control that isolates spatial structure, and robustness to selection strength, run length
+  and within-lifetime learning (Sections~\ref{sec:results}--\ref{sec:robust}).
+  \item Three measurement traps that make zero-intelligence agents appear to have emergent strategies
+  (Section~\ref{sec:traps}).
+\end{itemize}
+
+\section{Environment and evolutionary dynamics}\label{sec:env}
+
+\paragraph{World.} A $45\times45$ toroidal lattice holds a fixed population of $N=180$ agents (density
+$0.089$). Each step every agent chooses one of seven actions: four moves, Forage, Attack and Rest. All agents
+pay a base cost $0.15$; a move costs a further $0.05$. Forage yields exactly $f$ energy. Attack costs
+$0.30$; if any other agent is within Chebyshev distance 1 the attacker picks one at random, gains $18$, and
+the victim loses $15$. Attacks resolve simultaneously. Energy is capped at 130 and an agent whose energy
+reaches 0 dies.
+
+\paragraph{Agents.} Each agent's policy is an MLP ($8\to24$ tanh $\to7$ softmax) observing its own
+energy, the toroidal displacement and distance to its nearest neighbour, and the energy difference to that
+neighbour (the food features of the original environment are zero here because foraging no longer depends
+on food location). Baldwinian agents additionally update their weights within life with REINFORCE over
+32-step segments~\citep{williams1992} (learning rate 0.002, entropy bonus 0.01); offspring inherit
+the parents' \emph{inherited} weights~\citep{hinton1987}. Darwinian agents do not learn.
+
+\paragraph{Selection.} We use a Moran-style process~\citep{moran1958}. Each agent dies with probability
+$0.005$ per step (mean lifespan 200 steps) or when its energy reaches 0. Every vacancy is filled at once.
+The first parent is drawn with probability $\propto\exp(\beta F_i)$, where $F_i$ is an exponential moving
+average (time constant 50 steps) of agent $i$'s per-step energy change; the second parent is drawn the same
+way among agents within Chebyshev distance 2 of the first, or is the first parent if none is nearby. The
+child's weights come from neuron-level crossover (each hidden unit's incoming and outgoing weights taken
+from one parent) and Gaussian mutation (probability 0.08 per weight, $\sigma=0.18$). We use $\beta=1$ unless
+stated.
+
+\paragraph{Spatial versus well-mixed.} In the \emph{spatial} condition a child is placed in the $3\times3$
+neighbourhood of its first parent, so relatives stay close. In the \emph{well-mixed} control children are
+placed uniformly at random and all positions are reshuffled every step, which removes spatial structure while
+keeping every other rule identical.
+
+\paragraph{Protocol.} Runs last 6000 steps (about 30 mean lifespans); metrics are averaged over the last
+1500. Welfare $W$ is the mean per-agent, per-step energy change before the energy cap. A seed is
+\emph{peaceful} if its attack rate is below 50\%. We sweep $f\in\{0,2,4,6,8,9,\dots,16,18,20\}$ with 10
+seeds per condition (30 seeds in the dilemma window), plus fixed-policy benchmarks: always-attack (the
+Nash population, below) and always-forage. Intervals are 95\%: $t$-based for means, Wilson for proportions.
+
+\section{The stage game}\label{sec:game}
+
+Let $q$ be the probability that an agent has another agent within Chebyshev distance 1. Since being
+attacked does not depend on one's own action, the private advantage of Attack over Forage for an agent
+that plays either action unconditionally is
+\begin{equation}
+  \Delta(f) = 18q - 0.30 - f ,
+\end{equation}
+independent of what anyone else does. Attack is therefore strictly dominant when
+$f < f^\ast \equiv 18q - 0.3$, and Forage when $f > f^\ast$. Every hit transfers $+18$ to an attacker and
+$-15$ to a victim, so an all-attack population earns $W_{\text{Nash}} \approx 3q - 0.45$ per agent-step,
+while an all-forage population earns $W_{\text{coop}} = f - 0.15$. The game is a Prisoner's Dilemma, with
+mutual foraging better for everyone than the unique equilibrium, for
+\begin{equation}
+  3q - 0.3 \;<\; f \;<\; 18q - 0.3 .
+\end{equation}
+The encounter rate is not a free parameter: local dispersal makes relatives clump. Measured in the
+always-attack populations, $q = 0.84$ in the spatial condition and $q = 0.55$ in the well-mixed one, giving
+$f^\ast_{\text{sp}} = 14.8$ and $f^\ast_{\text{wm}} = 9.6$, and $W_{\text{Nash}} = 2.06$ and $1.20$, matching
+the formula ($3q-0.45 = 2.06$ and $1.20$). Spatial structure therefore \emph{widens} the dilemma region,
+from $(1.4, 9.6)$ to $(2.2, 14.8)$, a version of the kin-competition and encounter-rate effects by which
+space can hinder cooperation~\citep{taylor1992,hauert2004}.
+
+Well-mixed game theory predicts all-attack below $f^\ast$ and all-forage above it. Spatial evolutionary
+game theory predicts that assortment of like strategies can let cooperators persist below
+$f^\ast$~\citep{nowak1992,ohtsuki2006,nowak2006}. In our setting, ``beating Nash'' means reaching welfare
+above $W_{\text{Nash}}$ for $f<f^\ast$, where all-attack is the unique equilibrium of the stage game.
+
+Agents could in principle attack only when a neighbour is adjacent, which pays $17.7$ per such step and
+would move the threshold to $f=17.7$. Evolved agents do not do this: in every condition the attack rate
+with a neighbour adjacent and with none adjacent differ by less than four percentage points, so
+$\Delta(f)$ for unconditional strategies is the relevant incentive.
+
+\section{Sanity checks: exploitation and zero-sum play}\label{sec:sanity}
+
+A softmax policy trained by REINFORCE for 20{,}000 rounds of rock--paper--scissors against a fixed
+opponent (30 seeds) behaves as theory requires. Against the Nash (uniform) opponent its mean payoff is
+$+0.002 \pm 0.003$, indistinguishable from the game value 0. Against an opponent playing Rock 50\% of the
+time it learns to play Paper ($99.8\%$) and earns $+0.248 \pm 0.005$, against $0$ for the Nash strategy and
+$0.25$ for the best response. The pipeline neither invents wins in the zero-sum case nor misses real
+exploitation.
+
+\section{Results: who beats Nash, and where}\label{sec:results}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_sweep.pdf}
+  \caption{(a) Attack rate of evolved Darwinian agents against the forage value $f$; dotted lines mark the
+  predicted thresholds $f^\ast$. (b) Welfare of evolved populations against the Nash benchmark
+  (always-attack, dashed) and the cooperative benchmark (always-forage). Mean $\pm$ SEM over 10--30 seeds.}
+  \label{fig:sweep}
+\end{figure}
+
+\paragraph{The well-mixed prediction is accurate.} Far below the threshold, populations in both conditions
+converge to near-pure attacking (Figure~\ref{fig:sweep}a): at $f\le 9$ the spatial attack rate is
+96--99\% and welfare equals the Nash benchmark (e.g.\ $2.01\pm0.03$ vs.\ $2.06$ at $f=8$). Well-mixed
+populations switch between $f=9$ (attack $80\%$) and $f=11$ (attack $10\%$), bracketing
+$f^\ast_{\text{wm}}=9.6$. Spatial populations are peaceful in 100\%, 90\%, 100\% and 100\% of seeds at $f=15,16,18,20$, just above
+$f^\ast_{\text{sp}}=14.8$. Clear of their thresholds ($f\ge12$ well-mixed, $f\ge15$ spatial), populations reach
+89--99\% of the all-forage welfare. That is the Nash outcome there, not a departure from it.
+
+\paragraph{Inside the dilemma, spatial populations often beat Nash.} Between $f=10$ and $f=14$ the spatial
+condition is in its dilemma region, yet a growing share of seeds end peaceful: 10\%, 23\%, 43\%, 80\% and
+93\% (30 seeds each). Mean welfare rises to $6.04\pm0.71$, $9.73\pm0.74$ and $12.17\pm0.55$ at $f=12,13,14$,
+which is $2.9\times$, $4.7\times$ and $5.9\times$ the Nash welfare and captures 41\%, 71\% and 86\% of the gap
+between Nash and full cooperation. Outcomes are close to bimodal (Figure~\ref{fig:seeds}b): a seed either
+settles near all-forage or near all-attack.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_seeds.pdf}
+  \caption{Final attack rate of every seed. Dotted lines mark $f^\ast$. Well-mixed populations (a) change
+  state close to their threshold; spatial populations (b) are bistable over a wide window below theirs.}
+  \label{fig:seeds}
+\end{figure}
+
+\paragraph{The well-mixed control almost never does.} Thresholds differ between conditions, so we compare
+them at matched distances below their own $f^\ast$ (Table~\ref{tab:matched}). At every distance the
+spatial condition ends peaceful far more often, with non-overlapping 95\% intervals. In the well-mixed
+condition, the few peaceful seeds and the modest welfare gain just below threshold ($2.48\pm0.32$ vs.\
+$1.20$ at $f=9$) are consistent with mutation--selection balance when the selective difference is small.
+
+\begin{table}[t]
+  \centering
+  \caption{Share of seeds ending peaceful at matched distances below each condition's Hawk-dominance
+  threshold ($f^\ast_{\text{wm}}=9.6$, $f^\ast_{\text{sp}}=14.8$). 30 seeds per cell; Wilson 95\% intervals.}
+  \label{tab:matched}
+  \begin{tabular}{ccccc}
+    \toprule
+    Distance below $f^\ast$ & Well-mixed $f$ & Peaceful (well-mixed) & Spatial $f$ & Peaceful (spatial) \\
+    \midrule
+    $\approx 3.7$ & 6 & 0\% [0, 11] & 11 & 23\% [12, 41] \\
+    $\approx 1.7$ & 8 & 3\% [1, 17] & 13 & 80\% [63, 90] \\
+    $\approx 0.7$ & 9 & 10\% [3, 26] & 14 & 93\% [79, 98] \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Mechanism: assortment.} Neighbouring agents in spatial runs have positively correlated attack
+rates (correlation $+0.13$ to $+0.26$ for $f=10$--$14$, 10 seeds each), while in well-mixed runs the
+correlation is slightly negative ($-0.10$ to $-0.13$ for $f=8$--$11$). Local dispersal keeps relatives together, so an
+attacker lineage arising inside a foraging cluster mostly ends up attacking its own relatives, and a foraging
+cluster keeps the benefit of its restraint. This is the assortment mechanism of spatial and kin-selection
+theory~\citep{hamilton1964,nowak1992,nowak2006}; our agents need no memory or recognition to use it.
+
+\paragraph{Net effect of space.} Space acts in two directions. It raises the encounter rate, which makes
+attacking pay at higher $f$, and it creates assortment, which lets cooperators persist below the threshold.
+At $f=10$--$11$ the first effect wins: well-mixed populations are mostly peaceful (73\% and 97\% of seeds),
+spatial ones mostly aggressive (10\% and 23\%). At $f=12$--$14$, the well-mixed condition is no longer a
+dilemma at all, while spatial populations beat their own Nash outcome in 43--93\% of seeds.
+
+\section{Robustness}\label{sec:robust}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\linewidth]{fig_robust.pdf}
+  \caption{(a) Share of spatial seeds ending peaceful at $f=12$ under three selection strengths, with Wilson
+  95\% intervals. (b) Attack rate over 12{,}000-step runs at $f=12$ (10 seeds).}
+  \label{fig:robust}
+\end{figure}
+
+\paragraph{Selection strength.} At $f=12$ (spatial), 10/10, 13/30 and 1/10 seeds end peaceful at
+$\beta = 0.5$, $1$ and $2$ (Figure~\ref{fig:robust}a). Cooperation in the dilemma depends strongly on
+selection strength, in line with results that spatial cooperation is most robust under weak
+selection~\citep{ohtsuki2006}. The size of the effect we report should therefore be read as conditional on
+$\beta$.
+
+\paragraph{Run length.} Doubling run length to 12{,}000 steps at $f=12$ yields 3 seeds peaceful (final
+attack rate $\le 1\%$), 3 aggressive (90--99\%) and 4 holding a mixed state (37--59\%) throughout
+(Figure~\ref{fig:robust}b). Peaceful and aggressive states are stable on this timescale; the mixed states
+persist but fluctuate.
+
+\paragraph{Within-lifetime learning.} Baldwinian agents (5 seeds per $f$) do not differ detectably from
+Darwinian agents. Across the dilemma window $f=10$--$14$, 11/25 Baldwinian and 28/50 Darwinian seeds end
+peaceful (Fisher exact $p=0.34$); outside the window attack rates and welfare agree closely.
+
+\paragraph{No extinctions} occurred in any of the 845 runs.
+
+\section{Three measurement traps}\label{sec:traps}
+
+An earlier analysis of a related ecology by the author reported emergent territoriality, a ``predator
+phenotype ratio'' diverging from equilibrium, and three behavioural phenotypes. An independent
+reimplementation with a uniform-random-policy control showed that each pattern can arise without any
+strategy at all. We list the traps because each is easy to fall into.
+\begin{enumerate}
+  \item \textbf{Nominal density in the Clark--Evans index.} The index $R$~\citep{clarkevans1954} compares
+  the mean nearest-neighbour distance to its expectation under the \emph{current} density, and cannot exceed
+  $2.149$ (hexagonal packing). Using the initial population size after the population has shrunk inflates
+  $R$ by $\sqrt{N_0/n}$: populations that had fallen to about 70 agents, with true $R=0.97$--$0.99$, gave
+  $R=3.5$--$3.7$.
+  \item \textbf{Survivorship bias in per-agent rates.} With uniformly random actions, 67--73\% of
+  long-lived agents had an attack rate above the uniform $1/7$, because agents that happened to attack more
+  gained energy and survived longer. A ``predator fraction'' defined this way looks strategic but is not.
+  \item \textbf{Unscaled clustering features.} Clustering $[\rho_{\text{att}}, \rho_{\text{for}},
+  \rho_{\text{mov}}, E]$ without standardisation is driven entirely by energy ($E\in[0,130]$). Random agents
+  split into three ``phenotypes'' with energies 117, 77 and 35 and identical action rates; the unscaled
+  clusters matched clustering on energy alone exactly (adjusted Rand index 1.000), and silhouette scores
+  favoured two clusters, not three.
+\end{enumerate}
+The common remedy is a zero-intelligence control reported for every metric.
+
+\section{Related work}
+
+Spatial structure supporting cooperation goes back to lattice games~\citep{nowak1992}, with general
+conditions in~\citep{ohtsuki2006,nowak2006} and a review in~\citep{szabo2007}. Space can also hinder
+cooperation, through kin competition in viscous populations~\citep{taylor1992} or in snowdrift
+games~\citep{hauert2004}; our encounter-rate effect is of this kind. Sequential social dilemmas bring these
+questions to deep reinforcement learning~\citep{leibo2017}, and algorithmic collusion~\citep{calvano2020}
+is a prominent case of learners beating a static Nash outcome through repeated interaction. Our setting
+removes memory, so assortment is the only route to cooperation, and it supplies an exact stage game to
+measure deviations against.
+
+\section{Limitations}
+
+We study one lattice size and density, and one population size. The Moran update and the selection strength
+are our choices, and the result depends strongly on $\beta$. Policies are small and memoryless: agents did not
+evolve to condition attacks on adjacency, which would raise the threshold to $f=17.7$, so our conclusions
+concern the evolution of unconditional strategies. Without memory there is no direct reciprocity. Seeds number
+10 per cell outside the dilemma window, and Baldwinian comparisons use 5 per cell. The encounter rate $q$ is
+measured in always-attack populations; it is similar in evolved populations but not identical.
+
+\section{Conclusion}
+
+Evolving neural agents in this ecology follow the well-mixed Nash prediction closely and switch strategy at
+the predicted threshold. They beat the Nash outcome only inside the Prisoner's-Dilemma region, only with
+spatial structure, and only to a degree that depends on selection strength, which is where spatial
+evolutionary game theory says cooperation can survive. Space also widens the dilemma by raising encounter
+rates, so its net effect on cooperation depends on $f$. Claims that learning agents beat Nash are most useful
+when they name which of the three meanings is intended, state the equilibrium of a stage game derived from
+the actual mechanics, and include zero-intelligence and well-mixed controls.
+
+\paragraph{Code and data.} All code and the logs of every run are available at
+\url{https://github.com/Its-Atharva-Gupta/when-do-agents-beat-nash}. Every number in
+Sections~\ref{sec:game}--\ref{sec:robust} is computed from those logs by \texttt{make\_paper\_numbers.py};
+the numbers in Section~\ref{sec:traps} come from the runs in \texttt{measurement\_traps/}.
+
+\bibliographystyle{plainnat}
+\bibliography{refs}
+
+\appendix
+\section{Full sweep}
+
+\begin{table}[h]
+  \centering
+  \small
+  \caption{Darwinian agents by forage value $f$: attack rate (\%), welfare $W$ (mean $\pm$ SEM) and seeds
+  ending peaceful. $W_{\text{Nash}}=2.06$ (spatial), $1.20$ (well-mixed); $W_{\text{coop}}=f-0.15$.
+  $n=30$ for $f=10$--$14$ (both conditions) and $f=6,8,9$ (well-mixed); otherwise $n=10$.}
+  \input{table_full.tex}
+\end{table}
+
+\end{document}
